@@ -23,7 +23,7 @@ def _indexes() -> dict:
         name = f"${{var.catalog}}.retrieval.{table_name(client)}"
         indexes[f"notes_{client}"] = {
             "name": f"{name}_index",
-            "endpoint_name": "${resources.vector_search_endpoints.notes.name}",
+            "endpoint_name": "${var.search_endpoint}",
             "primary_key": "note_id",
             "index_type": "DELTA_SYNC",
             "delta_sync_index_spec": {

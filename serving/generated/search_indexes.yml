@@ -3,7 +3,7 @@ resources:
   vector_search_indexes:
     notes_alder:
       name: ${var.catalog}.retrieval.notes_alder_index
-      endpoint_name: ${resources.vector_search_endpoints.notes.name}
+      endpoint_name: ${var.search_endpoint}
       primary_key: note_id
       index_type: DELTA_SYNC
       delta_sync_index_spec:
@@ -29,7 +29,7 @@ resources:
         - SELECT
     notes_bluestone:
       name: ${var.catalog}.retrieval.notes_bluestone_index
-      endpoint_name: ${resources.vector_search_endpoints.notes.name}
+      endpoint_name: ${var.search_endpoint}
       primary_key: note_id
       index_type: DELTA_SYNC
       delta_sync_index_spec:
@@ -55,7 +55,7 @@ resources:
         - SELECT
     notes_cobalt:
       name: ${var.catalog}.retrieval.notes_cobalt_index
-      endpoint_name: ${resources.vector_search_endpoints.notes.name}
+      endpoint_name: ${var.search_endpoint}
       primary_key: note_id
       index_type: DELTA_SYNC
       delta_sync_index_spec:
@@ -81,7 +81,7 @@ resources:
         - SELECT
     notes_dune:
       name: ${var.catalog}.retrieval.notes_dune_index
-      endpoint_name: ${resources.vector_search_endpoints.notes.name}
+      endpoint_name: ${var.search_endpoint}
       primary_key: note_id
       index_type: DELTA_SYNC
       delta_sync_index_spec:

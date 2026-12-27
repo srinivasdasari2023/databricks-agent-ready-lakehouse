@@ -10,7 +10,10 @@ readme = "README.md"
 requires-python = ">=3.12,<3.14"
 license = "MIT"
 # Spark and Delta are deliberately not runtime dependencies: Databricks supplies them.
-dependencies = ["pyyaml>=6"]
+dependencies = [
+    "pyyaml>=6",
+    "tzdata>=2026.1 ; sys_platform == 'win32'",
+]
 
 [project.scripts]
 facility = "facility_lakehouse.cli:main"

@@ -48,10 +48,12 @@ def main() -> int:
         "DATABRICKS_TOKEN": "stub",
     }
     codes = []
-    for folder in (".", "serving"):
-        for target in ("dev", "prod"):
+    for folder, targets in ((".", ("dev", "prod")), ("serving", ("dev", "free", "prod"))):
+        for target in targets:
             command = [cli, "bundle", "validate", "--strict", "--target", target]
             command += ["--var", "warehouse_id=0000000000000000"]
+            if target == "free":
+                command += ["--var", "search_endpoint=existing"]
             codes.append(subprocess.run(command, cwd=folder, env=env, check=False).returncode)  # noqa: S603
     server.shutdown()
     return max(codes)

@@ -12,12 +12,10 @@ variables:
     description: Unity Catalog catalog
   warehouse_id:
     description: SQL warehouse that runs the queries of the Genie Agent
+  search_endpoint:
+    description: AI Search endpoint that holds the indexes. Targets dev and prod create their own.
 
 resources:
-  vector_search_endpoints:
-    notes:
-      name: facility-notes-${bundle.target}
-      endpoint_type: STANDARD
   genie_spaces:
     facility:
       title: Building service levels
@@ -33,9 +31,33 @@ targets:
       name_prefix: ""
     variables:
       catalog: facility_dev
+      search_endpoint: ${resources.vector_search_endpoints.notes.name}
+    resources:
+      vector_search_endpoints:
+        notes:
+          name: facility-notes-${bundle.target}
+          endpoint_type: STANDARD
+  # Databricks Free Edition allows one search endpoint for each account, so this target uses one that
+  # exists: --var search_endpoint=<name>. It serves the tables that the main bundle's dev target made.
+  free:
+    mode: development
+    presets:
+      name_prefix: ""
+    variables:
+      catalog: facility_dev
+    resources:
+      genie_spaces:
+        facility:
+          file_path: generated/dev/genie_agent.json
   prod:
     mode: production
     workspace:
       root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
     variables:
       catalog: facility_prod
+      search_endpoint: ${resources.vector_search_endpoints.notes.name}
+    resources:
+      vector_search_endpoints:
+        notes:
+          name: facility-notes-${bundle.target}
+          endpoint_type: STANDARD
