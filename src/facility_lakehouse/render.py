@@ -32,15 +32,8 @@ def _indexes() -> dict:
                 "embedding_source_columns": [
                     {"name": "content", "embedding_model_endpoint_name": EMBEDDING_MODEL}
                 ],
-                "columns_to_sync": [
-                    "note_id",
-                    "work_order_id",
-                    "asset_type",
-                    "priority",
-                    "restore_outcome",
-                    "written_date",
-                    "content",
-                ],
+                # No columns_to_sync: the API does not return it, so the CLI would rebuild every
+                # index on every deployment.
             },
             "grants": [
                 {"principal": group, "privileges": ["SELECT"]},

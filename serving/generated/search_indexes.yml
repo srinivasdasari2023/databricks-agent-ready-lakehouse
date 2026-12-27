@@ -12,14 +12,6 @@ resources:
         embedding_source_columns:
         - name: content
           embedding_model_endpoint_name: databricks-gte-large-en
-        columns_to_sync:
-        - note_id
-        - work_order_id
-        - asset_type
-        - priority
-        - restore_outcome
-        - written_date
-        - content
       grants:
       - principal: facility-client-alder
         privileges:
@@ -38,14 +30,6 @@ resources:
         embedding_source_columns:
         - name: content
           embedding_model_endpoint_name: databricks-gte-large-en
-        columns_to_sync:
-        - note_id
-        - work_order_id
-        - asset_type
-        - priority
-        - restore_outcome
-        - written_date
-        - content
       grants:
       - principal: facility-client-bluestone
         privileges:
@@ -64,14 +48,6 @@ resources:
         embedding_source_columns:
         - name: content
           embedding_model_endpoint_name: databricks-gte-large-en
-        columns_to_sync:
-        - note_id
-        - work_order_id
-        - asset_type
-        - priority
-        - restore_outcome
-        - written_date
-        - content
       grants:
       - principal: facility-client-cobalt
         privileges:
@@ -90,14 +66,6 @@ resources:
         embedding_source_columns:
         - name: content
           embedding_model_endpoint_name: databricks-gte-large-en
-        columns_to_sync:
-        - note_id
-        - work_order_id
-        - asset_type
-        - priority
-        - restore_outcome
-        - written_date
-        - content
       grants:
       - principal: facility-client-dune
         privileges:

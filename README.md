@@ -5,9 +5,9 @@
 A governed Databricks lakehouse for a building maintenance contractor. It turns contract clauses
 into metrics that dashboards and AI agents can use without getting them wrong.
 
-> **Status:** the pipeline, metrics and access rules run and are tested on open-source Spark 4.3 and
-> Delta, with invented data. The Databricks bundles and Azure Terraform pass validation, but they
-> have **never been deployed**. Built with AI assistance.
+> **Status:** deployed to Databricks Free Edition (AWS, serverless) with invented data on
+> 27 December 2026. The [recorded results](docs/workspace-run.md) include what went wrong. The Azure
+> Terraform passes validation, but it has **never been applied**. Built with AI assistance.
 
 ## The problem
 
@@ -49,6 +49,18 @@ flowchart LR
 | Who can see what? | [Tag-based row and column policies](src/facility_lakehouse/governance.py), and access that is granted only after they exist. |
 | Is the data fit for an agent? | [Six checks](src/facility_lakehouse/readiness.py) in CI, such as "no word means two different measures". |
 | How do you replace the old report? | A [rule-by-rule bridge](src/facility_lakehouse/migration.py) from the old figure to the new one. |
+
+## Results on Databricks
+
+| Check | Result |
+|---|---|
+| Business questions on a SQL warehouse, compared with the second calculation | 11 of 11 match |
+| Clients that a member of one client group can see | Its own only, in the metric views and in search |
+| Genie Agent on 7 benchmark questions, one run, no tuning | 6 correct |
+| Notes with a known contact's full name, before and after masking | 300 and 0, of 1,514 |
+| Second run of the job | No search rows rewritten, no figure changed |
+
+[How each was measured, and the wrong answer](docs/workspace-run.md).
 
 ## Results on the demo data
 
@@ -100,16 +112,21 @@ Only the file reader differs.
 
 - [Architecture](docs/architecture.md): how the parts fit, and the security model
 - [Design decisions](docs/decisions.md): what was chosen, what was not, and what it costs
-- [Deployment](docs/deployment.md): the steps for a real Azure subscription
+- [Deployment](docs/deployment.md): the steps for Databricks Free Edition and for Azure
+- [Workspace run](docs/workspace-run.md): results on Databricks, including the failures
 - [Proof of concept guide](docs/poc-guide.md): how to use this with a client's data
 - [Project status](PROJECT_STATUS.md), [roadmap](ROADMAP.md) and [changelog](CHANGELOG.md)
 
 ## Limitations
 
-- Nothing has run on Databricks. Policies, Genie, search indexes and `ai_mask` are untested there.
+- It ran in one small Databricks workspace, on 1,500 work orders. Cost and larger volumes are not
+  measured, and the Azure network and storage code was never applied.
+- Genie was tested with the owner's login only, not as a client user.
+- No group can read the table with contact details, so the rule that shows them to one group has
+  been tested only on open-source Spark.
 - Open-source Spark reads an older metric view format. For tests, the
-  [definitions are translated](src/facility_lakehouse/semantics/__init__.py), so their formulas are
-  tested and their Databricks syntax is not.
+  [definitions are translated](src/facility_lakehouse/semantics/__init__.py). CI therefore tests their
+  formulas, but not their Databricks syntax.
 - Orders for an unknown building, and notes for an unknown order, are left out without a warning.
 - Removing personal data locally covers known contacts, phone numbers and email addresses. Other
   names need `ai_mask`.
