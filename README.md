@@ -122,7 +122,7 @@ Only the file reader differs.
 - It ran in one small Databricks workspace, on 1,500 work orders. Cost and larger volumes are not
   measured, and the Azure network and storage code was never applied.
 - Genie was tested with the owner's login only, not as a client user.
-- No group can read the table with contact details, so the rule that shows them to one group has
+- No group can read the table with contact details yet, so the effect of the contact mask on it has
   been tested only on open-source Spark.
 - Open-source Spark reads an older metric view format. For tests, the
   [definitions are translated](src/facility_lakehouse/semantics/__init__.py). CI therefore tests their

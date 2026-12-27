@@ -8,7 +8,7 @@ Last updated: 27 December 2026, version 0.2.0.
 | End-to-end run on invented data | Working | [Recorded run](docs/demo-run.md). All 11 questions match the second calculation |
 | Pipeline and job on Databricks | Working on Free Edition | [Two runs](docs/workspace-run.md), 11 of 11 answers match |
 | Row rule and grants | Working in Unity Catalog | Tested with a separate identity in each of six groups |
-| Contact mask | In place, and hides contacts from people outside the group | Nobody can read the table yet, so showing contacts is tested only locally |
+| Contact mask | In place | The function returns `[hidden]` for a person outside the group. Its effect on the table is not tested in Unity Catalog |
 | Metric views | Working on Databricks | Same 11 answers |
 | Databricks bundles | Targets `dev` and `free` deployed with CLI 1.33.0 | Target `prod` only passes `bundle validate --strict` |
 | Terraform | Passes `validate` (Terraform 1.17.3, azurerm 5.16.0, databricks 1.149.0) | Not applied |

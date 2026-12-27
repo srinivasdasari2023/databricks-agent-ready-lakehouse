@@ -36,8 +36,10 @@ deleted afterwards.
 | `facility-operations` | all four, 1,500 | all four | all four |
 | `facility-contacts` | refused | refused | none |
 
-The tables under the metric views were refused to every group. Each change of
-group took about five minutes to have an effect. Plan for that delay when access is removed.
+`gold.fact_work_order`, `gold.dim_site` and `silver.sites` were refused to every group.
+
+Joining a group took about five minutes to have an effect. Leaving one was only measured together
+with joining the next, and both had taken effect within about five minutes.
 
 ## Genie Agent
 
@@ -71,12 +73,13 @@ The invented notes use a few sentence patterns. Real notes will be harder.
 |---|---|---|
 | Development mode puts a personal prefix on schema names, even with an empty `name_prefix`. The pipeline would not have found its tables. | `bundle validate` accepts it | Mode removed. CI [checks the resolved names](../scripts/validate_bundles.py) |
 | The daily alert would have run in the dev target. | It is valid | Paused, and checked in CI |
-| The deployment of the search indexes stopped at a time limit of 7 minutes, before the read grants. They were then applied by hand, as the bundle defines them. | Nothing was deployed | The time is in the instructions |
-| The next deployment planned to rebuild all indexes, because the API does not return `columns_to_sync`. | Validation does not compare with a workspace | Setting removed |
+| The deployment of the search indexes stopped at a time limit of 7 minutes, before the read grants. They were then applied by hand, as the bundle defines them. | Nothing was deployed | The time is in the instructions. The command itself has not been seen to finish |
+| The next deployment planned to rebuild all indexes, because the API does not return `columns_to_sync`. | Validation does not compare with a workspace | Setting removed. The next plan showed no changes |
 
 ## Not tested
 
 - Genie as a member of a client group.
-- The `facility-contacts` group: no group may read the table with the contact details yet.
+- The contact mask on the table. The function hides a contact from someone outside the group, but no
+  group may read that table yet, and the owner is exempt.
 - Larger volumes, and cost.
 - Anything on Azure.

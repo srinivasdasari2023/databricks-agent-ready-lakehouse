@@ -2,14 +2,15 @@
 
 ## Databricks Free Edition
 
-These steps were carried out on 27 December 2026 with CLI 1.33.0. The
+These steps follow the deployment of 27 December 2026 with CLI 1.33.0. The
 [workspace run](workspace-run.md) has the results. Terraform is not needed.
 
 1. Sign in with `databricks auth login --profile <name>`, and add `--profile <name>` to the commands
    below.
-2. Run `CREATE CATALOG facility_dev` in the SQL editor.
+2. Run the SQL statement `CREATE CATALOG facility_dev`.
 3. Create the six groups in [access.yml](../src/facility_lakehouse/semantics/access.yml) as account
-   groups. A workspace admin can do this under Settings, Identity and access.
+   groups, not workspace-local ones. A workspace admin did it with
+   `databricks api post /api/2.0/account/scim/v2/Groups`.
 4. Create the governed tags `client_scope` and `pii`, without a list of allowed values.
 5. Deploy, upload the demo data, run the job and check the figures:
 
@@ -22,14 +23,15 @@ uv run python scripts/workspace_demo.py check --profile <name> --warehouse <id>
 ```
 
 6. Deploy the Genie Agent and the search indexes. Free Edition allows one search endpoint, so name
-   one that exists. The indexes took about 25 minutes, and the command waits for them.
+   one that exists. The indexes took about 25 minutes. Do not stop the command before that: the
+   read grants come last. If it was stopped, run it again.
 
 ```bash
 cd serving
 databricks bundle deploy --target free --var warehouse_id=<id> --var search_endpoint=<name>
 ```
 
-A change of group membership took about five minutes to have an effect.
+Joining a group took about five minutes to have an effect.
 
 ## Azure
 
