@@ -1,0 +1,16 @@
+resources:
+  schemas:
+    bronze: {catalog_name: "${var.catalog}", name: bronze, comment: Raw records as delivered}
+    silver: {catalog_name: "${var.catalog}", name: silver, comment: Records that meet their data contract}
+    gold: {catalog_name: "${var.catalog}", name: gold, comment: Governed tables behind the metric views}
+    semantics: {catalog_name: "${var.catalog}", name: semantics, comment: Metric views for people and AI agents}
+    retrieval: {catalog_name: "${var.catalog}", name: retrieval, comment: Technician notes prepared for search}
+    governance: {catalog_name: "${var.catalog}", name: governance, comment: Access lists and policy functions}
+    ops: {catalog_name: "${var.catalog}", name: ops, comment: Data quality results and rejected records}
+  volumes:
+    landing:
+      catalog_name: ${resources.schemas.bronze.catalog_name}
+      schema_name: ${resources.schemas.bronze.name}
+      name: landing
+      volume_type: MANAGED
+      comment: Source systems drop their files here, one folder for each data contract

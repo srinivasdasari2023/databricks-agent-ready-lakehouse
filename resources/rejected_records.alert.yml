@@ -1,0 +1,24 @@
+resources:
+  alerts:
+    rejected_records:
+      display_name: facility-rejected-records
+      custom_description: More than 1% of the records from one source broke their data contract.
+      warehouse_id: ${var.warehouse_id}
+      query_text: >-
+        SELECT COALESCE(MAX(rejected / NULLIF(received, 0)), 0) AS worst_share
+        FROM ${var.catalog}.ops.data_quality
+      evaluation:
+        comparison_operator: GREATER_THAN
+        source:
+          name: worst_share
+        threshold:
+          value:
+            double_value: 0.01
+        notification:
+          notify_on_ok: true
+          subscriptions:
+            - user_email: ${workspace.current_user.userName}
+      schedule:
+        pause_status: UNPAUSED
+        quartz_cron_schedule: "0 15 6 * * ?"
+        timezone_id: UTC

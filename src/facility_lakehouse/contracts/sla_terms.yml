@@ -1,0 +1,20 @@
+dataset: sla_terms
+version: 1.0.0
+owner: commercial
+source: Contract register
+description: Service levels agreed with each client, by priority and validity period. A renewal adds rows and never edits old ones.
+key: [client_id, priority, valid_from]
+columns:
+  client_id: {type: string, required: true, description: "Client the terms apply to."}
+  priority: {type: string, required: true, description: "Work order priority, P1 (most urgent) to P4."}
+  clock: {type: string, required: true, description: "How time is counted: 24x7, or business for site opening hours only."}
+  response_hours: {type: double, required: true, description: "Hours allowed until a technician is on site."}
+  restore_hours: {type: double, required: true, description: "Hours allowed until service is restored."}
+  penalty_usd: {type: "decimal(12,2)", required: true, description: "Penalty owed when the restore target is missed."}
+  valid_from: {type: date, required: true, description: "First local date on which the terms apply."}
+  valid_to: {type: date, required: false, description: "Last local date on which the terms apply. Empty while they are current."}
+rules:
+  - {name: known_priority, check: "priority IN ('P1', 'P2', 'P3', 'P4')"}
+  - {name: known_clock, check: "clock IN ('24x7', 'business')"}
+  - {name: positive_targets, check: "response_hours > 0 AND restore_hours >= response_hours"}
+  - {name: validity_in_order, check: "valid_to >= valid_from"}

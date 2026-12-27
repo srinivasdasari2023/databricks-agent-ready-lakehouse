@@ -1,0 +1,13 @@
+dataset: technician_notes
+version: 1.0.0
+owner: service-operations
+source: Maintenance management system
+description: Free text that technicians write when they finish a job. It contains names, phone numbers and email addresses.
+key: [note_id]
+columns:
+  note_id: {type: string, required: true, description: "Unique note identifier."}
+  work_order_id: {type: string, required: true, description: "Work order the note describes."}
+  written_at: {type: timestamp, required: true, description: "When the note was saved, in UTC."}
+  note_text: {type: string, required: true, pii: free_text, description: "The note as typed."}
+rules:
+  - {name: note_not_blank, check: "length(trim(note_text)) > 0"}

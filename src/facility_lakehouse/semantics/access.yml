@@ -1,0 +1,8 @@
+# Who may see which client's data. Groups are Databricks account groups.
+operations_group: facility-operations      # sees every client
+contact_readers_group: facility-contacts   # sees site contact details
+clients:
+  alder: facility-client-alder
+  bluestone: facility-client-bluestone
+  cobalt: facility-client-cobalt
+  dune: facility-client-dune

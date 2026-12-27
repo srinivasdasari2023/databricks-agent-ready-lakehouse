@@ -1,0 +1,11 @@
+dataset: holidays
+version: 1.0.0
+owner: client-services
+source: Client register
+description: Public holidays by country. A business-hours clock does not run on these days.
+key: [country, holiday_date]
+columns:
+  country: {type: string, required: true, description: "ISO 3166 two-letter country code."}
+  holiday_date: {type: date, required: true, description: "Local date of the holiday."}
+  holiday_name: {type: string, required: true, description: "Name of the holiday."}
+rules: []

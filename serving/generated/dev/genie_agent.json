@@ -1,0 +1,443 @@
+{
+  "version": 2,
+  "config": {
+    "sample_questions": [
+      {
+        "id": "1eb29b360f0e141d6d66d4f6992e2266",
+        "question": [
+          "What is the first-time fix rate by equipment type?"
+        ]
+      },
+      {
+        "id": "27ba89a91375f0d60fd2ded75ecdb150",
+        "question": [
+          "How much do we owe in penalties for each month?"
+        ]
+      },
+      {
+        "id": "7f72696451d6135ea085915078ff3de0",
+        "question": [
+          "How comfortable are the buildings of each client?"
+        ]
+      },
+      {
+        "id": "a30036ffe3be2b8c5872f99120724924",
+        "question": [
+          "What is the SLA for each client?"
+        ]
+      }
+    ]
+  },
+  "data_sources": {
+    "metric_views": [
+      {
+        "identifier": "facility_dev.semantics.comfort_performance",
+        "description": [
+          "Temperature comfort in occupied zones during opening hours. Always read comfort together with sensor coverage, because a zone with a dead sensor has no comfort figure."
+        ],
+        "column_configs": [
+          {
+            "column_name": "client",
+            "description": [
+              "Client trading name."
+            ],
+            "synonyms": [
+              "customer",
+              "account"
+            ],
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "comfort_pct",
+            "description": [
+              "Share of usable readings inside the agreed temperature band. Empty when no sensor worked."
+            ],
+            "synonyms": [
+              "comfort compliance",
+              "time in band",
+              "temperature compliance"
+            ]
+          },
+          {
+            "column_name": "month_measured",
+            "description": [
+              "First day of the local month in which the zone was measured."
+            ],
+            "synonyms": [
+              "month"
+            ]
+          },
+          {
+            "column_name": "sensor_coverage_pct",
+            "description": [
+              "Share of expected readings that arrived from a working sensor."
+            ],
+            "synonyms": [
+              "data completeness",
+              "sensor health"
+            ]
+          },
+          {
+            "column_name": "site",
+            "description": [
+              "Building name."
+            ],
+            "synonyms": [
+              "building",
+              "property"
+            ],
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "zone",
+            "description": [
+              "Zone name on the floor plan. Names repeat between buildings, so group by site as well."
+            ],
+            "synonyms": [
+              "room",
+              "area"
+            ],
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          }
+        ]
+      },
+      {
+        "identifier": "facility_dev.semantics.sla_performance",
+        "description": [
+          "Service-level performance of maintenance work orders. Work counts against the contract that was in force when it was raised. Business-hours contracts count opening hours only, and the clock stops while the contractor waits for the client."
+        ],
+        "column_configs": [
+          {
+            "column_name": "asset_type",
+            "description": [
+              "Kind of equipment that failed."
+            ],
+            "synonyms": [
+              "equipment",
+              "asset"
+            ],
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "breached_orders",
+            "description": [
+              "Orders that missed the restore target, including open orders already past it."
+            ],
+            "synonyms": [
+              "breaches",
+              "missed targets",
+              "late jobs"
+            ]
+          },
+          {
+            "column_name": "city",
+            "description": [
+              "City where the building stands."
+            ],
+            "synonyms": [
+              "location"
+            ],
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "client",
+            "description": [
+              "Client trading name."
+            ],
+            "synonyms": [
+              "customer",
+              "account"
+            ],
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "excused_hours",
+            "description": [
+              "Contract hours that the clock stood still while waiting for the client."
+            ],
+            "synonyms": [
+              "client waiting time",
+              "paused time"
+            ]
+          },
+          {
+            "column_name": "first_time_fix_pct",
+            "description": [
+              "Share of completed orders that were never reopened."
+            ],
+            "synonyms": [
+              "first time fix",
+              "FTFR",
+              "fixed first time"
+            ]
+          },
+          {
+            "column_name": "mean_restore_hours",
+            "description": [
+              "Average contract hours to restore service on completed orders. Business-hours contracts count opening hours only."
+            ],
+            "synonyms": [
+              "MTTR",
+              "mean time to restore",
+              "average repair time"
+            ]
+          },
+          {
+            "column_name": "month_raised",
+            "description": [
+              "First day of the local month in which the order was raised."
+            ],
+            "synonyms": [
+              "month"
+            ]
+          },
+          {
+            "column_name": "open_breaches",
+            "description": [
+              "Orders past the restore target and still not fixed."
+            ],
+            "synonyms": [
+              "overdue open orders"
+            ]
+          },
+          {
+            "column_name": "penalties_usd",
+            "description": [
+              "Penalties owed to clients for missed restore targets, in US dollars."
+            ],
+            "synonyms": [
+              "penalty exposure",
+              "service credits",
+              "fines"
+            ]
+          },
+          {
+            "column_name": "priority",
+            "description": [
+              "Priority P1 (most urgent) to P4."
+            ],
+            "synonyms": [
+              "urgency",
+              "severity"
+            ],
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "rated_orders",
+            "description": [
+              "Orders whose restore target is already met or missed. Cancelled orders and open orders still in time are left out."
+            ],
+            "synonyms": [
+              "measured orders"
+            ]
+          },
+          {
+            "column_name": "response_sla_pct",
+            "description": [
+              "Share of orders where a technician arrived within the contract target. It does not affect penalties."
+            ],
+            "synonyms": [
+              "response compliance",
+              "attendance on time"
+            ]
+          },
+          {
+            "column_name": "restore_sla_pct",
+            "description": [
+              "Share of rated orders restored within the contract target. This is the figure used for penalties."
+            ],
+            "synonyms": [
+              "SLA",
+              "SLA compliance",
+              "service level",
+              "on-time restoration"
+            ]
+          },
+          {
+            "column_name": "site",
+            "description": [
+              "Building name."
+            ],
+            "synonyms": [
+              "building",
+              "property"
+            ],
+            "enable_format_assistance": true,
+            "enable_entity_matching": true
+          },
+          {
+            "column_name": "work_orders",
+            "description": [
+              "Every work order raised, including cancelled ones."
+            ],
+            "synonyms": [
+              "jobs",
+              "tickets"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "instructions": {
+    "text_instructions": [
+      {
+        "id": "cbde2df6a7c89370edc449dc5705d30c",
+        "content": [
+          "Use only the measures of the metric views, through MEASURE(). Never rebuild a formula.",
+          "SLA means the restore SLA unless the question is about response or arrival.",
+          "Whenever you report comfort, report sensor coverage next to it, and warn when coverage is below 90%.",
+          "The data ends at the last event received, which may be earlier than today. State the period.",
+          "You cannot see individual technician notes. Say so when a question needs them."
+        ]
+      }
+    ],
+    "example_question_sqls": [
+      {
+        "id": "7510677332ef0c037f659cd37332e3cd",
+        "question": [
+          "What is the SLA for each client?"
+        ],
+        "sql": [
+          "SELECT client, MEASURE(restore_sla_pct) AS restore_sla FROM facility_dev.semantics.sla_performance GROUP BY ALL ORDER BY client"
+        ]
+      },
+      {
+        "id": "751e6b3baa595a164629ee91d0f79995",
+        "question": [
+          "How comfortable are the buildings of each client?"
+        ],
+        "sql": [
+          "SELECT client, MEASURE(comfort_pct) AS comfort, MEASURE(sensor_coverage_pct) AS sensor_coverage FROM facility_dev.semantics.comfort_performance GROUP BY ALL ORDER BY client"
+        ]
+      },
+      {
+        "id": "82e13eb572ab346a34b285968b4f8946",
+        "question": [
+          "What is the first-time fix rate by equipment type?"
+        ],
+        "sql": [
+          "SELECT asset_type, MEASURE(first_time_fix_pct) AS first_time_fix FROM facility_dev.semantics.sla_performance GROUP BY ALL ORDER BY asset_type"
+        ]
+      },
+      {
+        "id": "9f08bce3dab467a50b7f687454330ced",
+        "question": [
+          "How much do we owe in penalties for each month?"
+        ],
+        "sql": [
+          "SELECT month_raised, MEASURE(penalties_usd) AS penalties FROM facility_dev.semantics.sla_performance GROUP BY ALL ORDER BY month_raised"
+        ]
+      }
+    ]
+  },
+  "benchmarks": {
+    "questions": [
+      {
+        "id": "084ccb76c0cc2c4532c9adbb3147c4ba",
+        "question": [
+          "Which clients have overdue work that is still open?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT client, MEASURE(open_breaches) AS overdue_orders FROM facility_dev.semantics.sla_performance GROUP BY ALL HAVING overdue_orders > 0 ORDER BY client"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "16260cf35c440c392c32905f19cf5db0",
+        "question": [
+          "How many jobs missed their target at each priority?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT priority, MEASURE(breached_orders) AS breached, MEASURE(rated_orders) AS rated FROM facility_dev.semantics.sla_performance GROUP BY ALL ORDER BY priority"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "4c29c9dc3a2da8a33040e7b4d70aa932",
+        "question": [
+          "Which five rooms are the least comfortable?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT site, zone, MEASURE(comfort_pct) AS comfort FROM facility_dev.semantics.comfort_performance GROUP BY ALL HAVING comfort IS NOT NULL ORDER BY comfort, site, zone LIMIT 5"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "7a6bd2ee4788d88d972d73d9a483f052",
+        "question": [
+          "How often do we get a technician on site in time for each client?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT client, MEASURE(response_sla_pct) AS response_sla FROM facility_dev.semantics.sla_performance GROUP BY ALL ORDER BY client"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "9bbcbb8304c88516e05d79d26fa574bf",
+        "question": [
+          "How many tickets did each client raise, and how long did we wait for them?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT client, MEASURE(work_orders) AS work_orders, MEASURE(excused_hours) AS excused_hours FROM facility_dev.semantics.sla_performance GROUP BY ALL ORDER BY client"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "e47b46417e8eabab27312f8b3cb7d651",
+        "question": [
+          "What is our total penalty exposure?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT MEASURE(penalties_usd) AS penalties FROM facility_dev.semantics.sla_performance"
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ef5d46c171041106ffab55126ce78fa6",
+        "question": [
+          "What is the MTTR for each type of equipment?"
+        ],
+        "answer": [
+          {
+            "format": "SQL",
+            "content": [
+              "SELECT asset_type, MEASURE(mean_restore_hours) AS hours FROM facility_dev.semantics.sla_performance GROUP BY ALL ORDER BY asset_type"
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

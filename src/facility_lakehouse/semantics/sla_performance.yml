@@ -1,0 +1,98 @@
+version: 1.1
+source: "{catalog}.gold.fact_work_order"
+comment: >-
+  Service-level performance of maintenance work orders. Work counts against the contract that was in
+  force when it was raised. Business-hours contracts count opening hours only, and the clock stops
+  while the contractor waits for the client.
+joins:
+  - name: dim_site
+    source: "{catalog}.gold.dim_site"
+    'on': source.site_id = dim_site.site_id
+dimensions:
+  - name: client
+    expr: dim_site.client_name
+    comment: Client trading name.
+    display_name: Client
+    synonyms: [customer, account]
+  - name: site
+    expr: dim_site.site_name
+    comment: Building name.
+    display_name: Site
+    synonyms: [building, property]
+  - name: city
+    expr: dim_site.city
+    comment: City where the building stands.
+    display_name: City
+    synonyms: [location]
+  - name: asset_type
+    expr: source.asset_type
+    comment: Kind of equipment that failed.
+    display_name: Asset type
+    synonyms: [equipment, asset]
+  - name: priority
+    expr: source.priority
+    comment: Priority P1 (most urgent) to P4.
+    display_name: Priority
+    synonyms: [urgency, severity]
+  - name: month_raised
+    expr: "DATE_TRUNC('MONTH', source.created_date)"
+    comment: First day of the local month in which the order was raised.
+    display_name: Month raised
+    synonyms: [month]
+measures:
+  - name: work_orders
+    expr: COUNT(1)
+    comment: Every work order raised, including cancelled ones.
+    display_name: Work orders
+    synonyms: [jobs, tickets]
+  - name: rated_orders
+    expr: "COUNT(1) FILTER (WHERE source.restore_outcome IN ('met', 'breached'))"
+    comment: Orders whose restore target is already met or missed. Cancelled orders and open orders still in time are left out.
+    display_name: Rated orders
+    synonyms: [measured orders]
+  - name: breached_orders
+    expr: "COUNT(1) FILTER (WHERE source.restore_outcome = 'breached')"
+    comment: Orders that missed the restore target, including open orders already past it.
+    display_name: Breached orders
+    synonyms: [breaches, missed targets, late jobs]
+  - name: open_breaches
+    expr: "COUNT(1) FILTER (WHERE source.restore_outcome = 'breached' AND source.status = 'open')"
+    comment: Orders past the restore target and still not fixed.
+    display_name: Open breaches
+    synonyms: [overdue open orders]
+  - name: restore_sla_pct
+    expr: 1 - MEASURE(breached_orders) / NULLIF(MEASURE(rated_orders), 0)
+    comment: Share of rated orders restored within the contract target. This is the figure used for penalties.
+    display_name: Restore SLA
+    synonyms: [SLA, SLA compliance, service level, on-time restoration]
+    format: {type: percentage, decimal_places: {type: exact, places: 1}}
+  - name: response_sla_pct
+    expr: "COUNT(1) FILTER (WHERE source.response_outcome = 'met') / NULLIF(COUNT(1) FILTER (WHERE source.response_outcome IN ('met', 'breached')), 0)"
+    comment: Share of orders where a technician arrived within the contract target. It does not affect penalties.
+    display_name: Response SLA
+    synonyms: [response compliance, attendance on time]
+    format: {type: percentage, decimal_places: {type: exact, places: 1}}
+  - name: mean_restore_hours
+    expr: "AVG(source.restore_hours_used) FILTER (WHERE source.status = 'completed')"
+    comment: Average contract hours to restore service on completed orders. Business-hours contracts count opening hours only.
+    display_name: Mean hours to restore
+    synonyms: [MTTR, mean time to restore, average repair time]
+    format: {type: number, decimal_places: {type: exact, places: 1}}
+  - name: first_time_fix_pct
+    expr: "COUNT(1) FILTER (WHERE source.status = 'completed' AND source.reopen_count = 0) / NULLIF(COUNT(1) FILTER (WHERE source.status = 'completed'), 0)"
+    comment: Share of completed orders that were never reopened.
+    display_name: First-time fix rate
+    synonyms: [first time fix, FTFR, fixed first time]
+    format: {type: percentage, decimal_places: {type: exact, places: 1}}
+  - name: penalties_usd
+    expr: SUM(source.penalty_owed_usd)
+    comment: Penalties owed to clients for missed restore targets, in US dollars.
+    display_name: Penalties owed
+    synonyms: [penalty exposure, service credits, fines]
+    format: {type: currency, currency_code: USD, decimal_places: {type: exact, places: 0}}
+  - name: excused_hours
+    expr: SUM(source.excused_hours)
+    comment: Contract hours that the clock stood still while waiting for the client.
+    display_name: Excused hours
+    synonyms: [client waiting time, paused time]
+    format: {type: number, decimal_places: {type: exact, places: 1}}

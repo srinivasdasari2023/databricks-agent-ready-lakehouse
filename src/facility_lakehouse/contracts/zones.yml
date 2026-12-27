@@ -1,0 +1,14 @@
+dataset: zones
+version: 1.0.0
+owner: building-controls
+source: Building management system
+description: Temperature-controlled zones and the comfort band agreed for each.
+key: [zone_id]
+columns:
+  zone_id: {type: string, required: true, description: "Zone identifier."}
+  site_id: {type: string, required: true, description: "Building that contains the zone."}
+  zone_name: {type: string, required: true, description: "Zone name on the floor plan."}
+  min_c: {type: double, required: true, description: "Lowest comfortable temperature in degrees Celsius."}
+  max_c: {type: double, required: true, description: "Highest comfortable temperature in degrees Celsius."}
+rules:
+  - {name: band_in_order, check: "min_c < max_c"}

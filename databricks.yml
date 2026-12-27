@@ -1,0 +1,42 @@
+# Declarative Automation Bundle (formerly Databricks Asset Bundle): storage objects, pipeline and
+# job. The Genie Agent and the search indexes are in serving/, because they need tables that exist.
+# Set the workspace with DATABRICKS_HOST or a CLI profile. No host is stored here.
+bundle:
+  name: facility-lakehouse
+  engine: direct
+
+include:
+  - resources/*.yml
+
+variables:
+  catalog:
+    description: Unity Catalog catalog. Terraform creates it.
+  warehouse_id:
+    description: SQL warehouse that evaluates the data quality alert.
+  pipeline_principal:
+    description: Identity that runs the pipeline. The access policies exempt it.
+    default: ${workspace.current_user.userName}
+
+artifacts:
+  wheel:
+    type: whl
+    build: uv build --wheel
+    path: .
+
+targets:
+  dev:
+    mode: development
+    default: true
+    # Development mode would add a personal prefix to the schemas, and the code uses fixed names.
+    # Each developer therefore works in their own catalog, set with --var catalog=...
+    presets:
+      name_prefix: ""
+    variables:
+      catalog: facility_dev
+  prod:
+    mode: production
+    workspace:
+      # Deploy production as a service principal, so only it can change what the job runs.
+      root_path: /Workspace/Users/${workspace.current_user.userName}/.bundle/${bundle.name}/${bundle.target}
+    variables:
+      catalog: facility_prod

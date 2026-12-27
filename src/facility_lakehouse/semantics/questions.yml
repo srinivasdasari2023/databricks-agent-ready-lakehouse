@@ -1,0 +1,87 @@
+# Questions with checked answers. "example" questions teach the Genie Agent, "benchmark" questions
+# test it, and no question does both. The oracle recomputes every answer without Spark.
+#
+# naive: SQL that looks right but ignores a business rule. It was written by hand to show what a
+#        definition is worth. It is not the output of any model.
+- id: sla_by_client
+  use: example
+  question: What is the SLA for each client?
+  sql: >-
+    SELECT client, MEASURE(restore_sla_pct) AS restore_sla
+    FROM {catalog}.semantics.sla_performance GROUP BY ALL ORDER BY client
+  naive:
+    mistake: Counts wall-clock hours and ignores opening hours, client pauses and open orders.
+    sql: >-
+      SELECT s.client_name AS client,
+             AVG(CASE WHEN unix_timestamp(w.restored_at) - unix_timestamp(w.created_at)
+                           <= w.restore_target_hours * 3600 THEN 1 ELSE 0 END) AS restore_sla
+      FROM {catalog}.gold.fact_work_order w JOIN {catalog}.gold.dim_site s USING (site_id)
+      WHERE w.status = 'completed' GROUP BY ALL ORDER BY client
+- id: penalties_by_month
+  use: example
+  question: How much do we owe in penalties for each month?
+  sql: >-
+    SELECT month_raised, MEASURE(penalties_usd) AS penalties
+    FROM {catalog}.semantics.sla_performance GROUP BY ALL ORDER BY month_raised
+- id: breaches_by_priority
+  use: benchmark
+  question: How many jobs missed their target at each priority?
+  sql: >-
+    SELECT priority, MEASURE(breached_orders) AS breached, MEASURE(rated_orders) AS rated
+    FROM {catalog}.semantics.sla_performance GROUP BY ALL ORDER BY priority
+- id: total_penalties
+  use: benchmark
+  question: What is our total penalty exposure?
+  sql: >-
+    SELECT MEASURE(penalties_usd) AS penalties FROM {catalog}.semantics.sla_performance
+- id: open_breaches_by_client
+  use: benchmark
+  question: Which clients have overdue work that is still open?
+  sql: >-
+    SELECT client, MEASURE(open_breaches) AS overdue_orders
+    FROM {catalog}.semantics.sla_performance GROUP BY ALL
+    HAVING overdue_orders > 0 ORDER BY client
+- id: mttr_by_asset
+  use: benchmark
+  question: What is the MTTR for each type of equipment?
+  sql: >-
+    SELECT asset_type, MEASURE(mean_restore_hours) AS hours
+    FROM {catalog}.semantics.sla_performance GROUP BY ALL ORDER BY asset_type
+  naive:
+    mistake: Averages wall-clock hours, so nights, weekends and waiting for the client count as repair time.
+    sql: >-
+      SELECT asset_type,
+             AVG((unix_timestamp(restored_at) - unix_timestamp(created_at)) / 3600) AS hours
+      FROM {catalog}.gold.fact_work_order
+      WHERE status = 'completed' GROUP BY ALL ORDER BY asset_type
+- id: response_by_client
+  use: benchmark
+  question: How often do we get a technician on site in time for each client?
+  sql: >-
+    SELECT client, MEASURE(response_sla_pct) AS response_sla
+    FROM {catalog}.semantics.sla_performance GROUP BY ALL ORDER BY client
+- id: first_time_fix_by_asset
+  use: example
+  question: What is the first-time fix rate by equipment type?
+  sql: >-
+    SELECT asset_type, MEASURE(first_time_fix_pct) AS first_time_fix
+    FROM {catalog}.semantics.sla_performance GROUP BY ALL ORDER BY asset_type
+- id: volume_and_waiting
+  use: benchmark
+  question: How many tickets did each client raise, and how long did we wait for them?
+  sql: >-
+    SELECT client, MEASURE(work_orders) AS work_orders, MEASURE(excused_hours) AS excused_hours
+    FROM {catalog}.semantics.sla_performance GROUP BY ALL ORDER BY client
+- id: comfort_by_client
+  use: example
+  question: How comfortable are the buildings of each client?
+  sql: >-
+    SELECT client, MEASURE(comfort_pct) AS comfort, MEASURE(sensor_coverage_pct) AS sensor_coverage
+    FROM {catalog}.semantics.comfort_performance GROUP BY ALL ORDER BY client
+- id: worst_zones
+  use: benchmark
+  question: Which five rooms are the least comfortable?
+  sql: >-
+    SELECT site, zone, MEASURE(comfort_pct) AS comfort
+    FROM {catalog}.semantics.comfort_performance GROUP BY ALL
+    HAVING comfort IS NOT NULL ORDER BY comfort, site, zone LIMIT 5

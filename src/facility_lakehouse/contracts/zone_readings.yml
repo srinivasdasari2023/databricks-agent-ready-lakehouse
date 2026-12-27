@@ -1,0 +1,12 @@
+dataset: zone_readings
+version: 1.0.0
+owner: building-controls
+source: Building management system
+description: Zone temperature every 15 minutes.
+key: [zone_id, read_at]
+columns:
+  zone_id: {type: string, required: true, description: "Zone that was measured."}
+  read_at: {type: timestamp, required: true, description: "When the sensor was read, in UTC."}
+  temperature_c: {type: double, required: true, description: "Air temperature in degrees Celsius."}
+rules:
+  - {name: plausible_temperature, check: "temperature_c BETWEEN -20 AND 60"}

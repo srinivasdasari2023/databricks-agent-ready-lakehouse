@@ -1,0 +1,41 @@
+resources:
+  jobs:
+    refresh:
+      name: facility-refresh
+      description: Refresh the tables, then the access policies, then the search tables.
+      # Service levels are reviewed daily, so the cheaper serverless mode is enough.
+      performance_target: STANDARD
+      max_concurrent_runs: 1
+      trigger:
+        periodic: {interval: 4, unit: HOURS}
+      environments:
+        - environment_key: default
+          spec:
+            environment_version: "4"
+            dependencies:
+              - ../dist/*.whl
+      tasks:
+        - task_key: refresh_tables
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.facility.id}
+        - task_key: govern
+          depends_on:
+            - task_key: refresh_tables
+          environment_key: default
+          python_wheel_task:
+            package_name: facility_lakehouse
+            entry_point: facility
+            parameters:
+              - govern
+              - --catalog=${var.catalog}
+              - --pipeline-principal=${var.pipeline_principal}
+        - task_key: publish_notes
+          depends_on:
+            - task_key: refresh_tables
+          environment_key: default
+          python_wheel_task:
+            package_name: facility_lakehouse
+            entry_point: facility
+            parameters:
+              - publish
+              - --catalog=${var.catalog}

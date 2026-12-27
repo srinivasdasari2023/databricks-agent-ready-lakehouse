@@ -1,0 +1,21 @@
+dataset: sites
+version: 1.0.0
+owner: client-services
+source: Client register
+description: One row for each building the contractor maintains, with its opening hours and site contact.
+key: [site_id]
+columns:
+  site_id: {type: string, required: true, description: "Building identifier, for example ALD-01."}
+  client_id: {type: string, required: true, description: "Client that owns the building."}
+  client_name: {type: string, required: true, description: "Client trading name."}
+  site_name: {type: string, required: true, description: "Building name."}
+  city: {type: string, required: true, description: "City where the building stands."}
+  country: {type: string, required: true, description: "ISO 3166 two-letter country code. It selects the holiday list."}
+  timezone: {type: string, required: true, description: "IANA time zone. Opening hours are local to it."}
+  opens_at_hour: {type: int, required: true, description: "Local hour when the building opens on a working day."}
+  closes_at_hour: {type: int, required: true, description: "Local hour when the building closes on a working day."}
+  contact_name: {type: string, required: false, pii: name, description: "Person to call at the site."}
+  contact_phone: {type: string, required: false, pii: phone, description: "Phone number of the site contact."}
+  contact_email: {type: string, required: false, pii: email, description: "Email address of the site contact."}
+rules:
+  - {name: opening_hours_in_order, check: "0 <= opens_at_hour AND opens_at_hour < closes_at_hour AND closes_at_hour <= 24"}

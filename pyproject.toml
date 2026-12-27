@@ -1,0 +1,49 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "facility-lakehouse"
+version = "0.1.0"
+description = "Governed, agent-ready Databricks lakehouse for building maintenance service levels"
+readme = "README.md"
+requires-python = ">=3.12,<3.14"
+license = "MIT"
+# Spark and Delta are deliberately not runtime dependencies: Databricks supplies them.
+dependencies = ["pyyaml>=6"]
+
+[project.scripts]
+facility = "facility_lakehouse.cli:main"
+
+[dependency-groups]
+dev = [
+  "pyspark[pipelines]==4.3.0",
+  "pandas<3",
+  "pytest>=8.3",
+  "ruff>=0.8",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/facility_lakehouse"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S311", "S608"]
+"benchmarks/*" = ["S608"]
+# The simulator needs repeatable, not secure, randomness.
+"src/facility_lakehouse/simulator.py" = ["S311"]
+# Names in these statements come from files in this package or from the job, never from data.
+"src/facility_lakehouse/{governance,publish}.py" = ["S608"]
+"src/facility_lakehouse/semantics/__init__.py" = ["S608"]
+# Checksums do not fit.
+"src/facility_lakehouse/local.py" = ["E501"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

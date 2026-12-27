@@ -1,0 +1,57 @@
+# The tables that people and agents may query. Column comments, tags and access policies all come
+# from here, and the pipeline fails if a table does not have exactly these columns.
+#
+# tags:  client_scope  rows are visible only to people entitled to that client
+#        pii           values are masked unless the reader may see contact details
+gold.dim_site:
+  owner: client-services
+  description: One row per building. Join to it for client, building and city names.
+  columns:
+    site_id: {type: string, description: "Building identifier, for example ALD-01."}
+    client_id: {type: string, description: "Client that owns the building.", tag: client_scope}
+    client_name: {type: string, description: "Client trading name."}
+    site_name: {type: string, description: "Building name."}
+    city: {type: string, description: "City where the building stands."}
+    contact_name: {type: string, description: "Person to call at the site.", tag: pii}
+    contact_phone: {type: string, description: "Phone number of the site contact.", tag: pii}
+    contact_email: {type: string, description: "Email address of the site contact.", tag: pii}
+
+gold.fact_work_order:
+  owner: service-operations
+  description: One row per maintenance work order, rated against the contract in force when it was raised.
+  columns:
+    work_order_id: {type: string, description: "Work order number."}
+    client_id: {type: string, description: "Client that owns the building.", tag: client_scope}
+    site_id: {type: string, description: "Building where the work was done."}
+    asset_type: {type: string, description: "Kind of equipment, for example chiller or lift."}
+    priority: {type: string, description: "Priority agreed with the client, P1 (most urgent) to P4."}
+    status: {type: string, description: "open, completed or cancelled at the end of the data."}
+    created_at: {type: timestamp, description: "When the order was raised, in UTC."}
+    created_date: {type: date, description: "Local date in the building when the order was raised."}
+    responded_at: {type: timestamp, description: "When a technician first arrived, or finished remotely, in UTC."}
+    restored_at: {type: timestamp, description: "When service was last restored, in UTC. Empty while the order is open."}
+    sla_clock: {type: string, description: "24x7, or business when only opening hours count."}
+    response_target_hours: {type: double, description: "Contract hours allowed until a technician is on site."}
+    response_hours_used: {type: double, description: "Contract hours used until a technician was on site."}
+    response_outcome: {type: string, description: "met, breached, pending (still open and in time), excluded (cancelled) or no_terms."}
+    restore_target_hours: {type: double, description: "Contract hours allowed until service is restored."}
+    restore_hours_used: {type: double, description: "Contract hours used, without pauses that waited for the client."}
+    restore_outcome: {type: string, description: "met, breached, pending (still open and in time), excluded (cancelled) or no_terms."}
+    excused_hours: {type: double, description: "Contract hours that the clock was stopped while waiting for the client."}
+    reopen_count: {type: int, description: "Times the order was reopened because the fix did not hold."}
+    penalty_owed_usd: {type: "decimal(12,2)", description: "Penalty owed for missing the restore target, in US dollars."}
+
+gold.fact_zone_hour:
+  owner: building-controls
+  description: One row per zone and opening hour, including hours in which the sensor sent nothing.
+  columns:
+    client_id: {type: string, description: "Client that owns the building.", tag: client_scope}
+    site_id: {type: string, description: "Building that contains the zone."}
+    zone_id: {type: string, description: "Zone identifier."}
+    zone_name: {type: string, description: "Zone name on the floor plan."}
+    local_date: {type: date, description: "Local date in the building."}
+    local_hour: {type: int, description: "Local hour of day, 0 to 23."}
+    expected_readings: {type: int, description: "Readings that a working sensor sends in an hour."}
+    usable_readings: {type: int, description: "Readings received from a sensor that was not stuck."}
+    comfortable_readings: {type: int, description: "Usable readings inside the agreed comfort band."}
+    stuck_readings: {type: int, description: "Readings ignored because the sensor repeated one value for three hours or more."}

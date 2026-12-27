@@ -1,0 +1,43 @@
+version: 1.1
+source: "{catalog}.gold.fact_zone_hour"
+comment: >-
+  Temperature comfort in occupied zones during opening hours. Always read comfort together with
+  sensor coverage, because a zone with a dead sensor has no comfort figure.
+joins:
+  - name: dim_site
+    source: "{catalog}.gold.dim_site"
+    'on': source.site_id = dim_site.site_id
+dimensions:
+  - name: client
+    expr: dim_site.client_name
+    comment: Client trading name.
+    display_name: Client
+    synonyms: [customer, account]
+  - name: site
+    expr: dim_site.site_name
+    comment: Building name.
+    display_name: Site
+    synonyms: [building, property]
+  - name: zone
+    expr: source.zone_name
+    comment: Zone name on the floor plan. Names repeat between buildings, so group by site as well.
+    display_name: Zone
+    synonyms: [room, area]
+  - name: month_measured
+    expr: "DATE_TRUNC('MONTH', source.local_date)"
+    comment: First day of the local month in which the zone was measured.
+    display_name: Month measured
+    synonyms: [month]
+measures:
+  - name: comfort_pct
+    expr: SUM(source.comfortable_readings) / NULLIF(SUM(source.usable_readings), 0)
+    comment: Share of usable readings inside the agreed temperature band. Empty when no sensor worked.
+    display_name: Comfort
+    synonyms: [comfort compliance, time in band, temperature compliance]
+    format: {type: percentage, decimal_places: {type: exact, places: 1}}
+  - name: sensor_coverage_pct
+    expr: SUM(source.usable_readings) / NULLIF(SUM(source.expected_readings), 0)
+    comment: Share of expected readings that arrived from a working sensor.
+    display_name: Sensor coverage
+    synonyms: [data completeness, sensor health]
+    format: {type: percentage, decimal_places: {type: exact, places: 1}}

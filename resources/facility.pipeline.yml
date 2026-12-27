@@ -1,0 +1,17 @@
+resources:
+  pipelines:
+    facility:
+      name: facility-lakehouse
+      catalog: ${var.catalog}
+      schema: ${resources.schemas.ops.name}
+      serverless: true
+      root_path: ../pipeline
+      libraries:
+        - glob:
+            include: ../pipeline/**
+      environment:
+        dependencies:
+          - ../dist/*.whl
+      configuration:
+        facility.landing: /Volumes/${var.catalog}/bronze/landing
+        facility.reader: cloudFiles
