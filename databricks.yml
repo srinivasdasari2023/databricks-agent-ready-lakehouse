@@ -25,12 +25,18 @@ artifacts:
 
 targets:
   dev:
-    mode: development
     default: true
-    # Development mode would add a personal prefix to the schemas, and the code uses fixed names.
-    # Each developer therefore works in their own catalog, set with --var catalog=...
+    # Not "mode: development": it adds a personal prefix to the schemas, which cannot be turned off,
+    # and the code uses fixed names. Each developer works in their own catalog instead, set with
+    # --var catalog=... The settings below keep the useful parts of that mode.
     presets:
-      name_prefix: ""
+      trigger_pause_status: PAUSED
+      pipelines_development: true
+    resources:
+      alerts:
+        rejected_records:
+          schedule:
+            pause_status: PAUSED
     variables:
       catalog: facility_dev
   prod:

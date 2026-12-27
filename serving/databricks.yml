@@ -25,10 +25,7 @@ resources:
 
 targets:
   dev:
-    mode: development
     default: true
-    presets:
-      name_prefix: ""
     variables:
       catalog: facility_dev
       search_endpoint: ${resources.vector_search_endpoints.notes.name}
@@ -40,9 +37,6 @@ targets:
   # Databricks Free Edition allows one search endpoint for each account, so this target uses one that
   # exists: --var search_endpoint=<name>. It serves the tables that the main bundle's dev target made.
   free:
-    mode: development
-    presets:
-      name_prefix: ""
     variables:
       catalog: facility_dev
     resources:

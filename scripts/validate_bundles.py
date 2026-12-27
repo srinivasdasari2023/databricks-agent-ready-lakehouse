@@ -39,6 +39,21 @@ class Stub(BaseHTTPRequestHandler):
         pass
 
 
+def problems(bundle: dict, target: str) -> list[str]:
+    """Settings that are valid, but that the code or the documentation contradicts."""
+    resources = bundle["resources"]
+    found = [
+        f"schema {key} would be named {schema['name']}"
+        for key, schema in resources.get("schemas", {}).items()
+        if schema["name"] != key
+    ]
+    if target != "prod":
+        schedules = [job["trigger"] for job in resources.get("jobs", {}).values()]
+        schedules += [alert["schedule"] for alert in resources.get("alerts", {}).values()]
+        found += ["a schedule is not paused" for s in schedules if s["pause_status"] != "PAUSED"]
+    return found
+
+
 def main() -> int:
     cli = os.environ.get("DATABRICKS_CLI", "databricks")
     server = HTTPServer(("127.0.0.1", 0), Stub)
@@ -54,7 +69,19 @@ def main() -> int:
             command += ["--var", "warehouse_id=0000000000000000"]
             if target == "free":
                 command += ["--var", "search_endpoint=existing"]
-            codes.append(subprocess.run(command, cwd=folder, env=env, check=False).returncode)  # noqa: S603
+            done = subprocess.run(  # noqa: S603
+                [*command, "--output", "json"],
+                cwd=folder,
+                env=env,
+                check=False,
+                stdout=subprocess.PIPE,
+                text=True,
+            )
+            wrong = [] if done.returncode else problems(json.loads(done.stdout), target)
+            print(
+                f"{folder} {target}: {'; '.join(wrong) or ('failed' if done.returncode else 'ok')}"
+            )
+            codes.append(done.returncode or bool(wrong))
     server.shutdown()
     return max(codes)
 
